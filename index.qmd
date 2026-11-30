@@ -1,3 +1,19 @@
 ---
-title: "Welcome!"
+toc: false
 ---
+
+::: text-center
+# DARTER
+
+### Interplay between Diabetes And inteRgenerational Transmission of hEalth determinants over the life couRse
+
+![](images/darter-family.png){fig-alt="three generations holdings hands alongside a darter logo."
+width="50em"}
+
+[About DARTER](about/index.qmd){.btn .btn-primary role="button"}
+[Statistics Denmark](dst/index.qmd){.btn .btn-primary role="button"}
+
+[Danish Health Data Authority](dhda/index.qmd){.btn .btn-primary
+role="button"} [How to work with data](how-to-get-data/index.qmd){.btn
+.btn-primary role="button"}
+:::

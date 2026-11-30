@@ -9,8 +9,14 @@ website:
   navbar:
     pinned: true
     left:
-      - text: "Welcome"
-        href: index.qmd
+      - text: "About DARTER"
+        href: about/index.qmd
+      - text: "Statistics Denmark (DST)"
+        href: dst/index.qmd
+      - text: "Danish Health Data Authotity (DHDA"
+        href: dhda/index.qmd
+      - text: "How to work with data"
+        href: how-to-work-with-data/index.qmd
     tools:
       - icon: github
         href: "https://github.com/steno-aarhus/darter-project"
@@ -24,3 +30,8 @@ format:
     theme:
       - brand
       - custom-styles.scss
+
+editor: 
+  markdown:
+    wrap: 72
+    canonical: true

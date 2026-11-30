@@ -1,0 +1,103 @@
+---
+title: "Statistics Denmark (DST)"
+format: html
+---
+
+The DARTER project provides access to a wide range of population-based
+data from DST.
+
+The following sections provide an overview of available data packages
+and the variables included in each.
+
+```{r}
+#| echo: false
+#| output: asis
+library(readxl)
+library(knitr)
+
+# Rækkefølgen her bestemmer rækkefølgen på siden.
+# Venstre side: filnavn (uden .xlsx). Højre side: navn der vises.
+packages <- c(
+  "arbejde"              = "Work (Arbejde)",
+  "befolkning"           = "Population (Befolkning)",
+  "boligforhold"         = "Housing (Boligforhold)",
+  "erhvervsliv"          = "Buisness sector(Erhvervsliv)",
+  "formue"               = "Wealth (Formue)",
+  "fuldtidsuddannelse"   = "Full-time education (Fuldtidsuddannelse)",
+  "laegemiddeldatabasen" = "Medical products database (Lægemiddeldatabasen)",
+  "social-stoette"       = "Social support (Social støtte)",
+  "sundhed"              = "Health (Sundhed)"
+)
+
+cat('<input type="search" id="wp-search" class="form-control mb-3"
+      placeholder="Search across all data packages...">\n')
+cat('<p id="wp-search-status" class="text-muted"></p>\n')
+
+for (file in names(packages)) {
+  path <- file.path("data", paste0(file, ".xlsx"))
+
+  if (!file.exists(path)) {
+    warning("Filen mangler: ", path)
+    next
+  }
+
+  tab <- read_excel(path, col_types = "text")
+
+  cat(sprintf(
+    '<details class="wp-details"><summary><strong>%s</strong> (%d %s)</summary>\n',
+    packages[[file]], nrow(tab), ifelse(nrow(tab) == 1, "variable", "variables")
+  ))
+  cat(kable(tab, format = "html", table.attr = 'class="table table-sm"'), "\n")
+  cat("</details>\n\n")
+}
+```
+
+```{=html}
+<style>
+  details.wp-details { border: 1px solid #ccc; border-radius: 6px;
+                       margin-bottom: 0.6rem; }
+  details.wp-details summary { cursor: pointer; font-size: 1.1rem;
+                               background-color: #f0f0f0;
+                               padding: 0.6rem 1rem;
+                               border-radius: 6px; }
+  details.wp-details summary:hover { background-color: #e4e4e4; }
+  details.wp-details[open] summary { border-bottom: 1px solid #ccc;
+                                     border-bottom-left-radius: 0;
+                                     border-bottom-right-radius: 0; }
+  details.wp-details table { margin: 0.6rem 1rem; width: calc(100% - 2rem); }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const input = document.getElementById("wp-search");
+  const status = document.getElementById("wp-search-status");
+  const sections = document.querySelectorAll("details.wp-details");
+
+  input.addEventListener("input", function () {
+    const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let total = 0;
+
+    sections.forEach(function (sec) {
+      let matches = 0;
+      sec.querySelectorAll("tbody tr").forEach(function (row) {
+        const text = row.textContent.toLowerCase();
+        const hit = terms.every(t => text.includes(t));
+        row.style.display = hit ? "" : "none";
+        if (hit) matches++;
+      });
+
+      if (terms.length === 0) {          // tom søgning: nulstil
+        sec.style.display = "";
+        sec.open = false;
+      } else {                           // skjul pakker uden hits, åbn dem med hits
+        sec.style.display = matches > 0 ? "" : "none";
+        sec.open = matches > 0;
+        total += matches;
+      }
+    });
+
+        status.textContent = terms.length ? total + " matching variables" : "";
+  });
+});
+</script>
+```

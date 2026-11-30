@@ -26,3 +26,4 @@ site
 
 # Cache folders
 *_cache/
+.Rproj.user

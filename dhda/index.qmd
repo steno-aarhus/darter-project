@@ -1,0 +1,10 @@
+---
+title: "Danish Health Data Authority (DHDA)"
+format: html
+---
+
+The DARTER project also provide access to data from the Danish Health
+Data Authority.
+
+The following sections provide an overview of the available data
+packages and the variables included in each.
