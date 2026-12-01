@@ -24,7 +24,7 @@ packages <- c(
   "erhvervsliv"          = "Buisness sector(Erhvervsliv)",
   "formue"               = "Wealth (Formue)",
   "fuldtidsuddannelse"   = "Full-time education (Fuldtidsuddannelse)",
-  "laegemiddeldatabasen" = "Medical products database (Lægemiddeldatabasen)",
+  "laegemiddeldatabasen" = "The drug statistics register (Lægemiddeldatabasen)",
   "social-stoette"       = "Social support (Social støtte)",
   "sundhed"              = "Health (Sundhed)"
 )
