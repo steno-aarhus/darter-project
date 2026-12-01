@@ -1,0 +1,317 @@
+---
+title: "Register paths and datastores"
+subtitle: "Confirmed paths and access methods for all registers on project 708421"
+date: last-modified
+search: false
+pagetitle: "DARTER: register paths and datastores"
+description: "Paths, read_register() names, join keys and periods for each register on DARTER (project 708421) at DST, with notes on DOD, lpr_sksube and procedurer_kirurgi."
+---
+
+Check how far each register reaches before you run the pipeline: see [DARTER (project 708421)
+pitfall 1](pitfalls.qmd#1-check-that-parquet-files-are-up-to-date).
+
+## Base paths
+
+```r
+# All paths used as constants at the top of scripts
+path_parquet_reg <- "E:/workdata/708421/cleaned-data/parquet-registers/"
+path_parquet_ext <- "E:/workdata/708421/cleaned-data/parquet-external/"
+path_output <- "E:/workdata/708421/workspaces/[yourName]/[yourProject]/datasets/"
+```
+
+## Overview - all registers on project 708421
+
+This overview is written from the project's own documentation and from what the
+DARTER team has passed on, last reviewed 2026-05-15. Most registers are updated
+to **end of 2024** as of 2026. Column names
+are shown after `rename_with(tolower)` ([why, on registerguide.org](https://registerguide.org/dst-pitfalls.html#tolower)). Check your own delivery before you rely
+on any row here. Each register name links to its description on
+registerguide.org.
+
+  | Register                 | Access                                    | Join key                | Period           | Critical column                                    |
+  | ------------------------ | ----------------------------------------- | ----------------------- | ---------------- | -------------------------------------------------- |
+  | **BEF** (the population register)                  | `read_register("bef")`                    | `pnr`                   | All years        | `koen`, `foed_dag`, `familie_id`                   |
+  | **[DOD](https://registerguide.org/register-reference.html#dod)** (the register of deaths)                  | `read_sas()` from rawdata - see below     | `pnr`                   | 1970–2024        | `doddato` (**use this for death**)                 |
+  | **[DODSAARS](https://registerguide.org/dst-pitfalls.html#death-registers)** (the cause of death register, 1970-2001)             | `read_register("dodsaars")`               | `pnr`                   | ~1970–**2001**   | `d_dodsdto` (stops in 2001 - see below)            |
+  | **[VNDS](https://registerguide.org/joins.html#death-emigration)** (the migration register)                 | `read_register("vnds")`                   | `pnr`                   | All years        | `indud_kode`, `haend_dato`                         |
+  | **[LPR2](https://registerguide.org/register-reference.html#lpr-adm) (the patient register up to 2019) contacts**        | `read_register("lpr_adm")`                | `recnum`                | Up to 31 Dec 2018 (DST: March 2019 - see below) | `d_inddto`, `c_pattype`                            |
+  | **LPR2 diagnoses**       | `read_register("lpr_diag")`               | `recnum`                | Up to 31 Dec 2018 (DST: March 2019 - see below) | `c_diag`, `c_diagtype`                             |
+  | **[LPR2 psych](https://registerguide.org/understand-lpr.html#psychiatry) contacts**  | `read_register("t_psyk_adm")`             | `k_recnum` → `recnum`   | 1995–March 2019  | `v_cpr` → `pnr`                                    |
+  | **LPR2 psych diagnoses** | `read_register("t_psyk_diag")`            | `v_recnum` → `recnum`   | 1995–March 2019  | `c_diag`, `c_diagtype`                             |
+  | **[LPR3](https://registerguide.org/understand-lpr.html#contact-and-diagnosis-tables) (the patient register from 2019) contacts**        | `read_register("lpr_a_kontakt")`          | `dw_ek_kontakt`         | March 2019+      | `kont_starttidspunkt` (datetime)                   |
+  | **LPR3 diagnoses**       | `read_register("lpr_a_diagnose")`         | `dw_ek_kontakt`         | March 2019+      | `diag_kode`, `diag_kode_type`, `senere_afkraeftet` |
+  | **[LPR3 procedures](https://registerguide.org/register-reference.html#lpr3-procedures)**      | `read_register("procedurer_kirurgi")`     | **no working key** - see below | 2019+     | `procedurekode`, `dato_start`                      |
+  | **[LPR2 procedures](https://registerguide.org/register-reference.html#combination-across-the-full-period)**      | `read_register("lpr_sksopr")`             | `recnum`                | 1996–2018        | `c_opr`, `d_odto`                                  |
+  | **LPR2 examinations**    | `read_register("lpr_sksube")`             | `recnum`                | 1999–2018        | **none delivered** - see below                     |
+  | **[LMDB](https://registerguide.org/register-reference.html#lmdb)** (the prescription register)                 | `read_register("lmdb")`                   | `pnr`                   | 1995+            | `atc`, `eksd`                                      |
+  | **[UDDA](https://registerguide.org/socioeconomic-variables.html#education)** (the education register)                 | `read_register("udda")`                   | `pnr`                   | All years        | `hfaudd`, `year`                                    |
+  | **[FAIK](https://registerguide.org/socioeconomic-variables.html#faik-income)** (family income)                 | `read_register("faik")`                   | `familie_id`            | All years        | `famaekvivadisp_13`                                |
+  | **[AKM](https://registerguide.org/socioeconomic-variables.html#employment)** (the labour classification module)                  | `read_register("akm")`                    | `pnr`                   | All years        | `socio13`, `year`                                   |
+  | **DBSO**                 | `read_register("dbso")`                   | `pnr`                   | 2010+            | `datoper_prim`, surgery flags                      |
+  | **[OSDC](https://registerguide.org/osdc.html)** (Open Source Diabetes Classifier)                 | `read_register("osdc")`                   | `pnr`                   | 1977–2024        | `has_t1d`/`has_t2d`, `stable_inclusion_date`       |
+  | **[Laboratory results](https://registerguide.org/laboratory-results.html)**   | `read_register("laboratorieproevesvar")`  | `cprnummer`             | 2008+            | `analysiscode`, `samplingdate`, `samplevalue` (character) |
+
+## Critical notes
+
+**`lpr_sksube` has no procedure code on DARTER.** The parquet holds three
+columns and no more:
+
+```r
+colnames(read_register("lpr_sksube") %>% rename_with(tolower))
+# "recnum" "d_odto" "year"
+```
+
+DST documents this register with `c_opr`, `c_oprart`, `c_osgh` and `c_tilopr` for
+every year 1999-2019, the same shape as `lpr_sksopr`. None of them are here, so
+the table can tell you that a procedure happened and on what date, but not which
+procedure. There is no filtering trick that recovers them.
+
+If you need examinations and non-surgical treatments, ask for the columns to be
+added to the delivery. Surgical procedures are unaffected: `lpr_sksopr` has
+`c_opr` and `d_odto` as documented.
+
+**Deaths: `dod` is not in cleaned-data.** On DARTER, cleaned-data only has
+`dodsaars`, which stops at the end of 2001 ([DST pitfalls on
+registerguide.org](https://registerguide.org/dst-pitfalls.html#death-registers)). `dod` (Døde i Danmark), the register to
+use for censoring at death, sits as a raw SAS (a statistics program) file
+instead. Read more on registerguide.org: [Attach date of death and
+emigration](https://registerguide.org/joins.html#death-emigration) and [Which
+function opens which file
+type](https://registerguide.org/file-formats.html#which-function).
+
+You do not need a separate extraction on DARTER: the raw file reads directly.
+
+```r
+library(haven) # read_sas() - reads .sas7bdat straight into R
+library(dplyr) # rename_with, select, mutate, semi_join, summarise
+
+# DARTER-SPECIFIC PATH (project 708421). On another project the raw files sit
+# somewhere else, may be named differently, and access to rawdata can depend on
+# your project role - ask your data manager for the path to the death register.
+dod <- read_sas("E:/rawdata/708421/Grunddata/dod2024.sas7bdat") %>%
+  rename_with(tolower)
+
+# This is a whole-population file read straight into RAM, so cut it to your
+# cohort as soon as you have one.
+deaths <- dod %>%
+  semi_join(cohort, by = "pnr") %>%
+  select(pnr, death_date = doddato) %>%
+  mutate(death_date = as.Date(death_date))
+
+# Check how far back the file actually reaches before you trust it:
+deaths %>% summarise(min(death_date), max(death_date))
+```
+
+::: {.callout-warning}
+**Do the range check.** The file is named `dod2024`, and the row above says
+1970-2024, but nobody on the DARTER team has confirmed the start year of *this
+extract*. If it turns out to begin in 2001, and your study period reaches
+further back, you need `dodsaars` for the early years as well:
+
+```r
+dodsaars <- read_sas("E:/rawdata/708421/Grunddata/dodsaars2001.sas7bdat") %>%
+  rename_with(tolower) %>%
+  select(pnr, death_date = d_dodsdto) # note: different column name
+
+deaths <- bind_rows(deaths, mutate(dodsaars, death_date = as.Date(death_date))) %>%
+  distinct(pnr, .keep_all = TRUE) # one death date per person
+```
+
+Only do this if the range check says you have to. If both files cover 1970-2001,
+stacking them puts every pre-2001 death in twice, and `distinct()` then keeps
+whichever came first rather than the one you meant.
+:::
+
+**`lpr_adm`/`lpr_diag` on DARTER stop 31 December 2018**, a quarter before
+DST's own LPR2 files end (31 March 2019; the regions switched their reporting
+to LPR3 on 2-3 February or 2-3 March 2019). The simple `lprindberetningssystem ==
+"LPR3"` filter therefore loses January-March 2019; see [pitfall
+3](pitfalls.qmd#lpr3-lprindberetningssystem) for the check and the fix.
+
+**Laboratory results:** use `laboratorieproevesvar_` and only that source; see
+[pitfall 4](pitfalls.qmd#laboratory).
+
+[]{#procedurer-kirurgi}**procedurer_kirurgi - the pnr join is not solved.** This is a
+delivery of LPR3 surgical procedures from Sundhedsdatastyrelsen's Forskerservice
+(see the end of the warning below); it is not a DST register, and it does not
+appear in DST's register list. Like every procedure table it
+carries **no `pnr`**: it identifies procedures, not people, so you have to join
+to a contact table to get one. On DARTER neither route works cleanly.
+
+  | Column                     | Type      | Contents                                                                      |
+  | -------------------------- | --------- | ----------------------------------------------------------------------------- |
+  | **`procedurekode`**        | character | SKS (the Danish health care classification system) procedure code - match on this (e.g. `"KJDF10"`)                          |
+  | **`dato_start`**           | Date      | Procedure date                                                                |
+  | `dw_ek_kontakt`            | character | The intended join key - but **NA for every row** here                         |
+  | `dw_ek_forloeb`            | character | Course-level key - usable, but **many NA**                                    |
+  | `proceduretype`            | character | `"P"` = procedure, `"+"` = add-on code                                        |
+  | `procedurekode_parent`     | character | Parent procedure code                                                         |
+  | `dato_slut`                | Date      | Procedure end date                                                            |
+  | `lprindberetningssystem`   | character | LPR (the National Patient Register) reporting system                                                          |
+  | `procedureregistrering_id` | character | Internal registration ID                                                      |
+
+::: {.callout-warning}
+**The empty keys are by design, but the pattern here is still wrong.**
+Sundhedsdatastyrelsen's [guide to LPR3 for
+researchers](https://cdn.sundhedsdatastyrelsen.dk/sundhedsdatastyrelsen/media/16364/Vejledning%20til%20LPR3_F.pdf)
+states that LPR3 has four real join keys - `dw_ek_helbredsforloeb`,
+`dw_ek_forloeb`, `dw_ek_kontakt` and `dw_ek_procedureregistrering` - and that in
+a table where more than one of them could apply, *"only the key that is relevant
+to join on is filled in"*. A procedure attaches either to a single contact or to
+a whole course, and the other key is deliberately left empty.
+
+So NA on one key is not a defect. What does not fit is the proportion: the same
+guide says there will be *"relatively few rows with course procedures"* in
+`procedurer_kirurgi`, yet here `dw_ek_kontakt` is NA on **every** row,
+which is the opposite of what the register should look
+like. That points at the extract rather than at LPR3.
+
+The two keys are not the same level either: `dw_ek_kontakt` points at one
+contact, `dw_ek_forloeb` at a whole course, which can span several contacts.
+Swapping one for the other changes what a row means.
+
+The documented route for course-level procedures, if you do not have the
+`forloeb` table, is to join on `dw_ek_forloeb` **in the contacts table**. That
+gets you to a person, but at course level, not contact level.
+
+**So there is still no verified way to attach `pnr` to a single LPR3 procedure
+through this file.** Use
+`lpr_a_procregistrering` ([described on
+registerguide.org](https://registerguide.org/register-reference.html#lpr3-procedures)) instead: it
+is the real DST register, it joins on `dw_ek_kontakt`, and DST even flags rows
+with no contact in `flag_proc_uden_kont`. Column names differ:
+
+  | `procedurer_kirurgi` | `lpr_a_procregistrering`             |
+  | -------------------- | ------------------------------------ |
+  | `procedurekode`      | `proc_kode`                          |
+  | `dato_start`         | `proc_starttidspunkt` (datetime)     |
+  | `dw_ek_forloeb`      | `dw_ek_kontakt` (a working join key) |
+
+Confirm `lpr_a_procregistrering` is in your delivery before you rely on it.
+
+Two more things from the same source, worth knowing before you plan around this
+table. `procedurer_kirurgi` is not a DARTER invention: it is Forskerservice's
+own table name, and it holds **surgical** procedures only. Non-surgical ones,
+including indication codes, are in a separate table called `procedurer_andre`.
+And add-on codes get their own rows, with `procedurekode_parent` and
+`proceduretype_parent` saying which procedure they belong to, so counting rows
+counts add-ons as procedures.
+:::
+
+**DBSO:** The identifier column is `cpr` in raw parquet - rename it to `pnr`
+before you join.
+
+**OSDC:** a classified diabetes population is already computed and lies ready on
+the project, so you normally do not run the algorithm yourself - but you can, if
+you need to change the definitions. `read_register("osdc")` finds it, but only
+once fastreg has been pointed at the project folders (see [loading
+templates](#load-templates)); without that it will not resolve the name. Running it yourself is described on registerguide.org: [Diabetes
+population (OSDC)](https://registerguide.org/osdc.html); and the pre-computed
+files [below](#osdc-pre-computed); the package itself is documented at
+[steno-aarhus.github.io/osdc](https://steno-aarhus.github.io/osdc/).
+
+### OSDC: the pre-computed population {#osdc-pre-computed}
+
+::: {.callout-note collapse="true" title="DARTER (project 708421): where the pre-computed files are, and the old population"}
+On DARTER the OSDC classification is already computed, so you do not need to
+run the algorithm yourself unless the look-ahead problem described on registerguide.org
+([Diabetes population (OSDC)](https://registerguide.org/osdc.html)) matters for
+your study. The path and the name `osdc` (and `read_register("osdc")`) are
+DARTER-specific; on other projects the file is named differently and lives
+elsewhere.
+
+The 2024 population was generated, on the latest data, after the package was
+updated and released on CRAN. It is valid for inclusions until the end of 2024 and replaces
+the previous population file: use one or the other, never both. The previous
+files are kept for reproducibility.
+
+- **Parquet:** `E:/workdata/708421/cleaned-data/parquet-external/osdc/2024`,
+  which `read_register("osdc")` finds on DARTER
+- **`.csv`, `.rds` or `.dta`:**
+  `E:/workdata/708421/cleaned-data/diabetes_register_pop/2024`
+
+```r
+library(fastreg) # read_register()
+dm_pop <- read_register("osdc") # the 2024 population; DARTER only
+```
+
+**The previous population (up to 2022), for reproducibility only.** It has a
+different output format; the column names below apply only to the old file.
+
+```r
+library(dplyr) # rename, filter, select
+
+dm_pop <- readRDS("E:/workdata/708421/cleaned-data/diabetes-register-pop/dm_population_1977_2022.rds")
+
+names(dm_pop)
+# [1] "PNR"           "diabetes_type"  "do_dm"          "age_at_onset"
+
+dm_pop <- dm_pop %>% rename(pnr = PNR) # lower-case pnr, as everywhere else
+
+# diabetes_type: 1 = T1D, 2 = T2D  |  do_dm: the date in the old file
+
+t1d <- dm_pop %>%
+  filter(diabetes_type == 1) %>% # type 1 only
+  select(pnr, diabetes_type, do_dm) %>%
+  rename(date_diabetes = do_dm)
+```
+:::
+
+## Loading templates {#load-templates}
+
+::: {.callout-note}
+**`fastreg` replaces `dstDataPrep` on DARTER.** Registers are now loaded with
+`fastreg::read_register("name")` - the same function registerguide.org uses. If
+you have been using `dstDataPrep::load_database()`, that code still runs, but
+write **new** code with `fastreg`. You point fastreg at DARTER's folders once per
+script - **both** of them, per [fastreg's own
+documentation](https://cran.r-project.org/package=fastreg):
+
+```r
+options(
+  fastreg.project_workdata_dir = "E:/workdata/708421/cleaned-data/",
+  fastreg.project_rawdata_dir = "E:/rawdata/708421/"
+)
+```
+
+Then `read_register("bef")` works by name. Read more on registerguide.org: ["Didn't convert the data
+yourself?" in Parquet and fastreg](https://registerguide.org/parquet-and-fastreg.html#convert-sas-to-parquet).
+:::
+
+```r
+library(fastreg) # read_register() - access to DST registers
+library(dplyr) # rename_with, rename, left_join, select, distinct
+
+# Standard register - via read_register:
+bef <- read_register("bef") %>% rename_with(tolower) # lazy connection; lowercase columns
+
+# Psychiatric LPR2 - requires renaming v_cpr and k_recnum:
+psyk_adm <- read_register("t_psyk_adm") %>%
+  rename_with(tolower) %>% # lowercase columns
+  rename(pnr = v_cpr, recnum = k_recnum) # v_cpr → pnr; k_recnum → recnum
+
+# DBSO - parquet-external (converted from SAS):
+dbso <- read_register("dbso") %>% rename_with(tolower) # lazy connection
+
+# OSDC - pre-computed diabetes classification (see osdc.qmd):
+dm_pop <- read_register("osdc") # pnr, has_t1d, has_t2d, raw_/stable_inclusion_date
+
+# LPR3 procedures - prefer lpr_a_procregistrering (joins on dw_ek_kontakt, see
+# register-reference.qmd#lpr3-procedures). Course-level fallback for
+# procedurer_kirurgi only - join via dw_ek_forloeb (dw_ek_kontakt is NA for all rows):
+proc <- read_register("procedurer_kirurgi") %>%
+  rename_with(tolower) %>% # lowercase columns
+  left_join(
+    read_register("lpr_a_kontakt") %>%
+      rename_with(tolower) %>%
+      distinct(dw_ek_forloeb, pnr), # one row per course - a course has several contacts
+    by = "dw_ek_forloeb" # join key - dw_ek_kontakt does not work
+  )
+# proc is still lazy - add filter() and collect() before use
+```
+
+## See also
+
+- [Overview of registers on registerguide.org](https://registerguide.org/register-reference.html):
+  full confirmed column names
+- [DARTER pitfalls](pitfalls.qmd): project-specific issues
