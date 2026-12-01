@@ -21317,6 +21317,23 @@ Ydertype
                                      border-bottom-left-radius: 0;
                                      border-bottom-right-radius: 0; }
   details.wp-details table { margin: 0.6rem 1rem; width: calc(100% - 2rem); }
+  details.wp-details table {
+    table-layout: fixed;          /* kolonnebredderne følger nedenstående, ikke indholdet */
+    width: calc(100% - 2rem);
+    font-size: 0.85rem;           /* lidt mindre tekst */
+  }
+  details.wp-details th,
+  details.wp-details td {
+    word-wrap: break-word;        /* lange ord brydes i stedet for at gøre kolonnen bred */
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+  /* Kolonnebredder: 1=Register, 2=Title, 3=Variable name, 4=Label, 5=Period */
+  details.wp-details th:nth-child(1), details.wp-details td:nth-child(1) { width: 15%; }
+  details.wp-details th:nth-child(2), details.wp-details td:nth-child(2) { width: 25%; }
+  details.wp-details th:nth-child(3), details.wp-details td:nth-child(3) { width: 18%; }
+  details.wp-details th:nth-child(4), details.wp-details td:nth-child(4) { width: 30%; }
+  details.wp-details th:nth-child(5), details.wp-details td:nth-child(5) { width: 12%; }
 </style>
 
 <script>
