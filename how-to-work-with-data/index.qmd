@@ -1,0 +1,173 @@
+---
+title: "DARTER - Project 708421"
+subtitle: "Project-specific notes for project 708421"
+date: last-modified
+search: false
+description: "Notes for the DARTER project (708421) at Statistics Denmark (DST): initial setup with fastreg and the DARTER version of get_lpr_diagnoses() for LPR2 and LPR3."
+---
+
+**DARTER** - *Diabetes And inteRgenerational Transmission of hEalth determinants
+over the life couRse* (project 708421).
+
+This section is **only** for those working on the DARTER project. It covers
+what is specific to DARTER. What applies to every project on DST (Statistics
+Denmark) is described in a separate, open guide,
+[registerguide.org](https://registerguide.org), which these pages link to.
+
+::: {.callout-important title="These notes describe the current delivery"}
+Coverage, paths and the pitfalls on these pages were checked against the
+DARTER delivery as it was in 2026 (most registers to the end of 2024). When the
+dataset is updated, check them again before you rely on them.
+
+Some parquet files in the DARTER folders cannot yet be opened with
+`read_register()`. Once they are converted again with fastreg, so that each
+register has one folder per year, fastreg can open them. Read more about this on registerguide.org: [When read_register() cannot find
+the register](https://registerguide.org/parquet-and-fastreg.html#when-read-register-fails).
+:::
+
+::: {.callout-tip}
+**Searchable variable and register overview for DARTER** All variables and
+registers applied for in the project are collected in a searchable table on
+the [Statistics Denmark (DST)](../dst/index.qmd) page.
+:::
+
+New to register data on DST? Start on registerguide.org and return here: →
+[Plan your study](https://registerguide.org/plan-your-study.html) → [R: the bare
+essentials](https://registerguide.org/r-intro.html) → [Log in to DST](https://registerguide.org/log-in-dst.html)
+
+### In this section
+
+  | Page                                                              | Contents                                                              |
+  | ----------------------------------------------------------------- | --------------------------------------------------------------------- |
+  | This page                                                         | Setup and the DARTER version of `get_lpr_diagnoses()`                 |
+  | [Register paths and datastores](register-paths-datastores.qmd) | Confirmed paths and access methods for all registers on 708421        |
+  | [DARTER-specific pitfalls](pitfalls.qmd)                | Quirks specific to this project                                       |
+
+## Initial setup for DARTER
+
+Register data on DARTER is loaded with **`fastreg::read_register("name")`** -
+the same way as on any DST project. Read more on registerguide.org: [Point
+fastreg at your
+registers](https://registerguide.org/parquet-and-fastreg.html#fastreg-paths). You just point fastreg at DARTER's parquet
+folder once per script; see [Loading
+templates](register-paths-datastores.qmd#load-templates).
+
+Like every DST project, reinstall `duckplyr` at the start of each session:
+see [Log in to DST](https://registerguide.org/log-in-dst.html#update-duckplyr).
+
+**Before running a script:** verify that `path_output` at the top of each script
+points to your workspace folder (defined under [Base paths in Register paths and
+datastores](register-paths-datastores.qmd#base-paths)).
+
+### `get_lpr_diagnoses()` on DARTER
+
+The version of [`get_lpr_diagnoses()` on
+registerguide.org](https://registerguide.org/extract-from-lpr.html#reusable-function)
+explains the pattern and how to call it. The DARTER version below differs in
+three ways: it uses DARTER's renamed psychiatric keys (`v_cpr`, `k_recnum`,
+`v_recnum`), it reads the LPR_A tables by full path because `read_register()`
+does not resolve them on DARTER yet (see [When read_register() cannot find the
+register](https://registerguide.org/parquet-and-fastreg.html#when-read-register-fails)
+on registerguide.org), and it uses the [date
+cutover](pitfalls.qmd#lpr3-lprindberetningssystem) instead of the simple
+`== "LPR3"` filter. `icd_codes` is required: never fetch every diagnosis for the
+whole cohort (see [filter before
+`collect()`](https://registerguide.org/extraction-step-by-step.html#filter-before-collect)
+on registerguide.org).
+
+<details>
+<summary>See the full <code>get_lpr_diagnoses()</code> function</summary>
+
+```r
+library(fastreg)
+library(dplyr)
+
+# icd_codes: 3-character ICD codes WITHOUT the D-prefix, e.g. c("F03", "G30"). REQUIRED (see warning).
+# diagtypes: diagnosis TYPE - "A"=main (aktionsdiagnose), "B"=secondary, "G"=underlying/grundmorbus (LPR2 only). Default c("A", "B").
+get_lpr_diagnoses <- function(pnr_vector, icd_codes, diagtypes = c("A", "B")) {
+  #-------------------------------------------------------------
+  # Open registers (LPR2 somatic + psychiatric + LPR3)
+  #-------------------------------------------------------------
+  lpr_adm   <- read_register("lpr_adm")   %>% rename_with(tolower)   # LPR2 somatic contacts
+  lpr_diag  <- read_register("lpr_diag")  %>% rename_with(tolower)   # LPR2 somatic diagnoses
+  psyk_adm  <- read_register("t_psyk_adm")  %>% rename_with(tolower) %>%
+    rename(pnr = v_cpr, recnum = k_recnum)                            # LPR2 psychiatric contacts
+  psyk_diag <- read_register("t_psyk_diag") %>% rename_with(tolower) %>%
+    rename(recnum = v_recnum)                                          # LPR2 psychiatric diagnoses
+  # LPR3: date cutover from DARTER pitfall 3, not the simple == "LPR3" filter, which
+  # drops Jan-Mar 2019 here (lpr_adm stops 31 Dec 2018). read_register() does not
+  # resolve lpr_a_kontakt/lpr_a_diagnose on DARTER yet, so use the full path.
+  lpr_adm_last_date <- lpr_adm %>%
+    summarise(max_date = max(d_inddto, na.rm = TRUE)) %>%
+    collect() %>%
+    pull(max_date)                                                    # where DARTER's LPR2 delivery stops
+  lpr2_cutoff <- as.POSIXct(lpr_adm_last_date + 1, tz = "UTC")        # a datetime, made before the pipe (registerguide.org: DST pitfalls, date columns)
+  lpr3_k    <- read_parquet_dataset("E:/workdata/708421/cleaned-data/parquet-registers/lpr_a_kontakt") %>%
+    rename_with(tolower) %>%
+    filter(lprindberetningssystem %in% c("LPR2", "LPR3")) %>%       # CRITICAL: drop LPR1/MiniPAS rows
+    filter(!(lprindberetningssystem == "LPR2" &
+             kont_starttidspunkt < !!lpr2_cutoff))                   # drop only LPR2 rows lpr_adm already has
+  lpr3_d    <- read_parquet_dataset("E:/workdata/708421/cleaned-data/parquet-registers/lpr_a_diagnose") %>%
+    rename_with(tolower) %>%
+    filter(lprindberetningssystem %in% c("LPR2", "LPR3")) %>%
+    semi_join(lpr3_k %>% select(dw_ek_kontakt), by = "dw_ek_kontakt") # keep diagnoses of the contacts kept above
+
+  #-------------------------------------------------------------
+  # LPR2 somatic
+  #-------------------------------------------------------------
+  lpr2_dx <- lpr_adm %>%
+    semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%   # only the cohort - the pattern is explained on registerguide.org (Extract from LPR)
+    select(pnr, recnum, date_contact = d_inddto) %>%
+    inner_join(
+      lpr_diag %>% filter(c_diagtype %in% !!diagtypes) %>% select(recnum, c_diag, c_diagtype),
+      by = "recnum"
+    ) %>%
+    filter(substr(c_diag, 2, 4) %in% !!icd_codes) %>%        # filter on codes BEFORE collect() - only relevant rows are pulled into R
+    collect() %>%
+    mutate(icd3 = substr(c_diag, 2, 4))                       # "DF03" -> "F03": strip the D-prefix
+
+  #-------------------------------------------------------------
+  # LPR2 psychiatric
+  #-------------------------------------------------------------
+  lpr2_psyk_dx <- psyk_adm %>%
+    semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%   # only the cohort - see registerguide.org (Extract from LPR)
+    select(pnr, recnum, date_contact = d_inddto) %>%
+    inner_join(
+      psyk_diag %>% filter(c_diagtype %in% !!diagtypes) %>% select(recnum, c_diag, c_diagtype),
+      by = "recnum"
+    ) %>%
+    filter(substr(c_diag, 2, 4) %in% !!icd_codes) %>%
+    collect() %>%
+    mutate(icd3 = substr(c_diag, 2, 4))
+
+  #-------------------------------------------------------------
+  # LPR3
+  #-------------------------------------------------------------
+  lpr3_dx <- lpr3_k %>%
+    semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%   # only the cohort - see registerguide.org (Extract from LPR)
+    select(pnr, dw_ek_kontakt, date_contact = kont_starttidspunkt) %>%
+    inner_join(
+      lpr3_d %>%
+        filter(diag_kode_type %in% !!diagtypes,               # NB: "G" (grundmorbus) exists only in LPR2, not LPR3
+               is.na(senere_afkraeftet) | senere_afkraeftet != "Ja") %>%
+        select(dw_ek_kontakt, c_diag = diag_kode, c_diagtype = diag_kode_type),
+      by = "dw_ek_kontakt"
+    ) %>%
+    filter(substr(c_diag, 2, 4) %in% !!icd_codes) %>%
+    collect() %>%
+    mutate(date_contact = as.Date(date_contact),               # datetime → date
+           icd3 = substr(c_diag, 2, 4))
+
+  bind_rows(lpr2_dx, lpr2_psyk_dx, lpr3_dx)                   # return combined table
+}
+```
+
+</details>
+
+## See also
+
+- [Register paths and datastores](register-paths-datastores.qmd): confirmed
+  paths on 708421
+- [DARTER pitfalls](pitfalls.qmd): quirks of this delivery
+- [Extract from LPR (the National Patient Register)](https://registerguide.org/extract-from-lpr.html) on registerguide.org: the LPR
+  pattern for any DST project, and how to use `get_lpr_diagnoses()`
