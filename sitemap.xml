@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://steno-aarhus.github.io/darter-project/LICENSE.html</loc>
-    <lastmod>2026-12-01T13:39:55.700Z</lastmod>
+    <loc>https://steno-aarhus.github.io/darter-project/index.html</loc>
+    <lastmod>2026-12-02T07:47:41.161Z</lastmod>
   </url>
   <url>
-    <loc>https://steno-aarhus.github.io/darter-project/dhda/index.html</loc>
-    <lastmod>2026-12-01T13:39:55.703Z</lastmod>
+    <loc>https://steno-aarhus.github.io/darter-project/LICENSE.html</loc>
+    <lastmod>2026-12-02T07:47:41.150Z</lastmod>
   </url>
   <url>
     <loc>https://steno-aarhus.github.io/darter-project/about/index.html</loc>
-    <lastmod>2026-12-01T13:39:55.703Z</lastmod>
+    <lastmod>2026-12-02T07:47:41.154Z</lastmod>
+  </url>
+  <url>
+    <loc>https://steno-aarhus.github.io/darter-project/how-to-work-with-data/index.html</loc>
+    <lastmod>2026-12-02T07:47:41.156Z</lastmod>
+  </url>
+  <url>
+    <loc>https://steno-aarhus.github.io/darter-project/dhda/index.html</loc>
+    <lastmod>2026-12-02T07:47:41.155Z</lastmod>
   </url>
   <url>
     <loc>https://steno-aarhus.github.io/darter-project/dst/index.html</loc>
-    <lastmod>2026-12-01T13:39:55.705Z</lastmod>
-  </url>
-  <url>
-    <loc>https://steno-aarhus.github.io/darter-project/index.html</loc>
-    <lastmod>2026-12-01T13:39:55.708Z</lastmod>
+    <lastmod>2026-12-02T07:47:41.156Z</lastmod>
   </url>
 </urlset>
