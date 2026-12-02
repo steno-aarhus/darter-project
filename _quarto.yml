@@ -15,8 +15,8 @@ website:
         href: dst/index.qmd
       - text: "Danish Health Data Authotity (DHDA"
         href: dhda/index.qmd
-      - text: "How to work with data"
-        href: how-to-work-with-data/index.qmd
+      - text: "Starting a new project"
+        href: starting-a-new-project/index.qmd
     tools:
       - icon: github
         href: "https://github.com/steno-aarhus/darter-project"
