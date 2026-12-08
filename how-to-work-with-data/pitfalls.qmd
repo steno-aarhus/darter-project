@@ -1,0 +1,184 @@
+---
+title: "DARTER pitfalls"
+subtitle: "Quirks and known issues specific to project 708421"
+date: last-modified
+search: false
+description: "Known quirks in the DARTER delivery (DST project 708421): parquet coverage, surgery and procedure codes, the LPR2 to LPR3 gap, and laboratory results."
+---
+
+This page only holds what is specific to the DARTER (project 708421) delivery. Everything that
+applies to all DST projects is on [registerguide.org](https://registerguide.org);
+the list at the bottom points to the pitfalls there that also bite on DARTER.
+
+## 1. How far the parquet files reach {#1-check-that-parquet-files-are-up-to-date}
+
+Most registers are as of 2026 updated to **end of 2024**.
+
+```r
+# Check when the parquet folder was last updated:
+file.info("E:/workdata/708421/cleaned-data/parquet-registers/bef/")$mtime
+```
+
+Check each register you use against your study period with the [coverage
+check on registerguide.org](https://registerguide.org/delivery-check.html#check-coverage). If a register stops too
+early, exposed people and comparators whose events fall after its end date look
+like nothing happened to them, which affects censoring and matching with no
+error message.
+
+::: {.callout-warning}
+**If the parquet file does not cover your study period:** You need to extract
+data from the raw SAS (a statistics program) file on DST. Contact your data manager - they can help
+with raw data access and conversion. Converting SAS files to parquet is
+described on registerguide.org: [Parquet and fastreg](https://registerguide.org/parquet-and-fastreg.html#convert-sas-to-parquet).
+:::
+
+Deaths are the known case: `dod` is not in cleaned-data on DARTER. See
+[Register paths and datastores](register-paths-datastores.qmd#critical-notes)
+for how to read it.
+
+## 2. Surgery and procedures
+
+Procedure codes are split across two registers by period:
+
+- **`lpr_sksopr`** (parquet-registers) - procedures and surgery 1996--2018,
+  joined to `lpr_adm` via `recnum`
+- **`procedurer_kirurgi`** (parquet-external) - 2019 and onwards, joined to
+  `lpr_a_kontakt` via `dw_ek_forloeb`
+
+How to put LPR2 and LPR3 procedures in one table is shown on
+registerguide.org: [Overview of
+registers](https://registerguide.org/register-reference.html#combination-across-the-full-period).
+
+::: {.callout-warning}
+**`dw_ek_kontakt` is NA for all rows in `procedurer_kirurgi`**. Use `dw_ek_forloeb` - not `dw_ek_kontakt` - to fetch `pnr` from
+`lpr_a_kontakt`, or better, use
+`lpr_a_procregistrering` ([described on
+registerguide.org](https://registerguide.org/register-reference.html#lpr3-procedures)), which also exists on
+DARTER and joins on `dw_ek_kontakt` like `lpr_a_diagnose` does. The full
+column list, why the key is empty, and the fallback code are in [Register paths
+and datastores](register-paths-datastores.qmd#procedurer-kirurgi).
+:::
+
+## 3. LPR3: DARTER's LPR2 stops a quarter early {#lpr3-lprindberetningssystem}
+
+registerguide.org filters `lpr_a_kontakt` and `lpr_a_diagnose` to
+`lprindberetningssystem == "LPR3"` to avoid counting LPR2 (the patient register up to 2019) contacts twice (see
+[lpr_a_kontakt/lpr_a_diagnose are not pure
+LPR3](https://registerguide.org/dst-pitfalls.html#lpr-a-not-pure-lpr3) on registerguide.org). **On DARTER, that
+filter currently drops a real quarter of contacts, not just duplicates.**
+
+DST's LPR2 files end 31 March 2019 (the regions switched their reporting to the patient register from 2019, LPR3 on 2-3 February or 2-3 March 2019),
+but DARTER's `lpr_adm`/`lpr_diag`
+delivery available under cleaned_data currently stops **31 December 2018**, a
+full quarter earlier (confirmed directly, not DST's documented date). The
+LPR2-tagged rows still sitting in `lpr_a_kontakt` for January-March 2019 are
+the only record of those contacts anywhere in this delivery: filtering to
+`lprindberetningssystem == "LPR3"` removes them entirely, not just
+de-duplicates them. Direct measurement confirms the loss is bounded to that
+one quarter: practically no rows carry an LPR2-tagged start date after
+31 March 2019, so this is not an open-ended problem spanning years.
+
+**Do not just drop the `lprindberetningssystem` filter to get the missing
+quarter back** - that also brings back the real 2017-2018 duplicates the filter
+exists to remove. The fix is a date cutover: keep genuine LPR3 rows, and keep
+LPR2-tagged rows only for the window DARTER's `lpr_adm` does not cover yet.
+
+```r
+library(fastreg) # read_register(), read_parquet_dataset()
+library(dplyr) # summarise, filter, mutate, semi_join, pull
+
+# 1. Where does DARTER's own LPR2 delivery actually stop? This decides which
+# LPR2-tagged rows in lpr_a_kontakt are genuine duplicates (already in
+# lpr_adm) versus genuinely missing from lpr_adm (the gap to recover).
+lpr_adm_last_date <- read_register("lpr_adm") %>%
+  rename_with(tolower) %>%
+  summarise(max_date = max(d_inddto, na.rm = TRUE)) %>%
+  collect() %>%
+  pull(max_date)
+
+# kont_starttidspunkt is a datetime. Compare it with a datetime made here,
+# before the pipe: as.Date() inside a lazy filter() silently returned 0 rows
+# on DST (see registerguide.org: DST pitfalls, date columns). The cut-off is midnight after lpr_adm's last day.
+lpr2_cutoff <- as.POSIXct(lpr_adm_last_date + 1, tz = "UTC")
+
+# 2. Contacts: read_register() does not resolve lpr_a_kontakt on DARTER yet -
+# use read_parquet_dataset() with the full path as a temporary workaround
+# (see Parquet and fastreg on registerguide.org). This is expected to be fixed soon; once
+# read_register("lpr_a_kontakt") resolves, switch back to it. Drop all of
+# LPR1 and MiniPAS (private hospitals), then drop only the LPR2-tagged rows
+# lpr_adm already covers. What survives is every genuine LPR3 contact, plus
+# the LPR2-tagged contacts for the gap lpr_adm is missing.
+lpr3_k <- read_parquet_dataset("E:/workdata/708421/cleaned-data/parquet-registers/lpr_a_kontakt") %>%
+  rename_with(tolower) %>%
+  filter(lprindberetningssystem %in% c("LPR2", "LPR3")) %>% # only the two systems that can duplicate lpr_adm
+  filter(!(lprindberetningssystem == "LPR2" & kont_starttidspunkt < lpr2_cutoff)) # drop only the LPR2 rows lpr_adm already has
+
+# 3. Diagnoses: same temporary read_parquet_dataset() workaround as step 2 -
+# switch back to read_register("lpr_a_diagnose") once it resolves on DARTER.
+# This table carries no date of its own (unlike kontakt), so it cannot
+# repeat step 2's date logic directly. Instead, keep only the diagnosis
+# rows that belong to a contact step 2 already decided to keep, matched on
+# dw_ek_kontakt. Filtering this table to "LPR3" only would silently drop
+# the diagnosis codes for the recovered gap-window LPR2 contacts, making
+# them look like contacts with no diagnosis at all - that is the actual
+# reason for the semi_join below.
+lpr3_d <- read_parquet_dataset("E:/workdata/708421/cleaned-data/parquet-registers/lpr_a_diagnose") %>%
+  rename_with(tolower) %>%
+  filter(lprindberetningssystem %in% c("LPR2", "LPR3")) %>%
+  semi_join(
+    lpr3_k %>% select(dw_ek_kontakt),
+    by = "dw_ek_kontakt"
+  )
+```
+
+The 2017-2018 LPR2-tagged rows stay excluded in both tables (their
+`kont_starttidspunkt` is before `lpr2_cutoff`, so step 2's `filter()` removes
+them, and step 3 only keeps what step 2 kept) - only the January-March 2019
+gap gets pulled back in, diagnosis codes included. This is also
+self-correcting: once an updated delivery lands and `lpr_adm_last_date`
+reaches 31 March 2019, step 2's `LPR2` branch stops matching anything and
+both tables quietly become equivalent to `lprindberetningssystem == "LPR3"`
+again - no need to remember to remove this code later.
+
+`get_lpr_diagnoses()` in [DARTER - overview and pipeline](index.qmd)
+already uses this cutover. If you have copies of LPR3 code in your own
+scripts, you must add it manually.
+
+## 4. Laboratory results - use `laboratorieproevesvar_` {#laboratory}
+
+On DARTER the laboratory data is `laboratorieproevesvar_`.
+The old `lab_forsker` / `lab_dm_forsker` are also in the delivery and cover the
+same data, so use **only one source**. Why, and the column names of each cut,
+are on registerguide.org: [Laboratory results](https://registerguide.org/laboratory-results.html).
+
+```r
+lab <- read_register("laboratorieproevesvar") %>%
+  rename_with(tolower) %>%
+  rename(pnr = cprnummer) %>% # the person column is cprnummer here, patient_cpr in the other two tables
+  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>% # filter BEFORE collect - the register is very large
+  select(pnr, analysiscode, samplingdate, samplevalue) %>% # NPU is the coding system, analysiscode is the column
+  collect()
+# samplevalue is character - can contain "not detected", "negative" etc.,
+# so as.numeric() turns those into NA
+```
+
+## Pitfalls on registerguide.org that also bite on DARTER
+
+These apply to every DST project and are explained on registerguide.org:
+
+- [Death registers](https://registerguide.org/dst-pitfalls.html#death-registers): `dodsaars` stops in
+  2001; use `dod`, which on DARTER is read from rawdata (see [Register paths
+  and datastores](register-paths-datastores.qmd#critical-notes)).
+- [FAIK (family income) from 2022 carries `pnr`](https://registerguide.org/socioeconomic-variables.html#faik-income) in
+  the DARTER delivery, repeating each family's row per member.
+- [The "a" in `lpr_a_diagnose`](https://registerguide.org/dst-pitfalls.html#lpr-a-not-a-diagnoses)
+  does not mean A-type diagnoses, and [`nmi_count` is not
+  `nmi`](https://registerguide.org/dst-pitfalls.html#nmi-count).
+- [Reinstall `duckplyr`](https://registerguide.org/log-in-dst.html#update-duckplyr) at the start of every
+  session.
+
+## See also
+
+- [DST pitfalls on registerguide.org](https://registerguide.org/dst-pitfalls.html): pitfalls that apply to all DST projects
+- [Register paths and datastores](register-paths-datastores.qmd): confirmed
+  paths and access methods
