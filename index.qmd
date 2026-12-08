@@ -12,8 +12,10 @@ width="50em"}
 
 [About DARTER](about/index.qmd){.btn .btn-primary role="button"}
 [Statistics Denmark](dst/index.qmd){.btn .btn-primary role="button"}
-
 [Danish Health Data Authority](dhda/index.qmd){.btn .btn-primary
-role="button"} [How to work with data](how-to-get-data/index.qmd){.btn
-.btn-primary role="button"}
+role="button"}
+
+[Starting a new project](starting-a-new-project/index.qmd){.btn
+.btn-primary role="button"} [How to work with
+data](how-to-work-with-data/index.qmd){.btn .btn-primary role="button"}
 :::
