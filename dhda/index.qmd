@@ -7,9 +7,9 @@ The DARTER project also provide access to data from the Danish Health
 Data Authority.
 
 The tables below provide an overview of the available data packages and
-the variables included in each. You can use the search bar to search on
-words or part af a word across data package, variable names, labels and
-periods. The descriptions is in Danish.
+the variables they contain. Use the search bar to search for whole words
+or partial words across data package names, variable names, labels and
+time periods. All descriptions are in Danish.
 
 ```{r}
 #| echo: false

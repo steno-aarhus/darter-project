@@ -6,8 +6,10 @@ format: html
 The DARTER project provides access to a wide range of population-based
 data from DST.
 
-The following sections provide an overview of available data packages
-and the variables included in each.
+The tables below list the available data packages and
+the variables they contain. Use the search bar to search for whole words
+or partial words across data package names, variable names, labels and
+time periods. All descriptions are in Danish.
 
 ```{r}
 #| echo: false

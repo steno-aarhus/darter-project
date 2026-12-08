@@ -1,0 +1,10 @@
+---
+title: "Starting a new project"
+format: html
+---
+
+To gain access to the project, please fill out this form:
+
+[Application
+form](https://redcap.au.dk/surveys/?s=C7CLAYWTLWM89ATL){.btn
+.btn-primary role="button" target="_blank" rel="noopener"}
