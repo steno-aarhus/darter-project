@@ -2,26 +2,38 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://steno-aarhus.github.io/darter-project/LICENSE.html</loc>
-    <lastmod>2026-12-08T10:36:41.924Z</lastmod>
+    <lastmod>2026-12-08T10:44:16.952Z</lastmod>
   </url>
   <url>
     <loc>https://steno-aarhus.github.io/darter-project/dhda/index.html</loc>
-    <lastmod>2026-12-08T10:36:41.931Z</lastmod>
+    <lastmod>2026-12-08T10:44:16.958Z</lastmod>
+  </url>
+  <url>
+    <loc>https://steno-aarhus.github.io/darter-project/how-to-work-with-data/index.html</loc>
+    <lastmod>2026-12-08T10:44:16.960Z</lastmod>
+  </url>
+  <url>
+    <loc>https://steno-aarhus.github.io/darter-project/how-to-work-with-data/register-paths-datastores.html</loc>
+    <lastmod>2026-12-08T10:44:16.961Z</lastmod>
   </url>
   <url>
     <loc>https://steno-aarhus.github.io/darter-project/about/index.html</loc>
-    <lastmod>2026-12-08T10:36:41.929Z</lastmod>
+    <lastmod>2026-12-08T10:44:16.957Z</lastmod>
   </url>
   <url>
     <loc>https://steno-aarhus.github.io/darter-project/starting-a-new-project/index.html</loc>
-    <lastmod>2026-12-08T10:36:41.937Z</lastmod>
+    <lastmod>2026-12-08T10:44:16.965Z</lastmod>
+  </url>
+  <url>
+    <loc>https://steno-aarhus.github.io/darter-project/how-to-work-with-data/pitfalls.html</loc>
+    <lastmod>2026-12-08T10:44:16.961Z</lastmod>
   </url>
   <url>
     <loc>https://steno-aarhus.github.io/darter-project/dst/index.html</loc>
-    <lastmod>2026-12-08T10:36:41.932Z</lastmod>
+    <lastmod>2026-12-08T10:44:16.960Z</lastmod>
   </url>
   <url>
     <loc>https://steno-aarhus.github.io/darter-project/index.html</loc>
-    <lastmod>2026-12-08T10:36:41.937Z</lastmod>
+    <lastmod>2026-12-08T10:44:16.965Z</lastmod>
   </url>
 </urlset>

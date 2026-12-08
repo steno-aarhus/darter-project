@@ -6,8 +6,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="dcterms.date" content="2026-12-08">
+<meta name="description" content="Notes for the DARTER project (708421) at Statistics Denmark (DST): initial setup with fastreg and the DARTER version of get_lpr_diagnoses() for LPR2 and LPR3.">
 
-<title>index – DARTER Project</title>
+<title>DARTER - Project 708421 – DARTER Project</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +27,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -130,17 +167,215 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#in-this-section" id="toc-in-this-section" class="nav-link active" data-scroll-target="#in-this-section">In this section</a></li>
+  <li><a href="#initial-setup-for-darter" id="toc-initial-setup-for-darter" class="nav-link" data-scroll-target="#initial-setup-for-darter">Initial setup for DARTER</a>
+  <ul class="collapse">
+  <li><a href="#get_lpr_diagnoses-on-darter" id="toc-get_lpr_diagnoses-on-darter" class="nav-link" data-scroll-target="#get_lpr_diagnoses-on-darter"><code>get_lpr_diagnoses()</code> on DARTER</a></li>
+  </ul></li>
+  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/steno-aarhus/darter-project/edit/main/how-to-work-with-data/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/steno-aarhus/darter-project/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/steno-aarhus/darter-project/blob/main/how-to-work-with-data/index.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"></header>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">DARTER - Project 708421</h1>
+<p class="subtitle lead">Project-specific notes for project 708421</p>
+</div>
+
+<div>
+  <div class="description">
+    Notes for the DARTER project (708421) at Statistics Denmark (DST): initial setup with fastreg and the DARTER version of get_lpr_diagnoses() for LPR2 and LPR3.
+  </div>
+</div>
 
 
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 8, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
 
 
+</header>
 
 
+<p><strong>DARTER</strong> - <em>Diabetes And inteRgenerational Transmission of hEalth determinants over the life couRse</em> (project 708421).</p>
+<p>This section is <strong>only</strong> for those working on the DARTER project. It covers what is specific to DARTER. What applies to every project on DST (Statistics Denmark) is described in a separate, open guide, <a href="https://registerguide.org">registerguide.org</a>, which these pages link to.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>These notes describe the current delivery
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Coverage, paths and the pitfalls on these pages were checked against the DARTER delivery as it was in 2026 (most registers to the end of 2024). When the dataset is updated, check them again before you rely on them.</p>
+<p>Some parquet files in the DARTER folders cannot yet be opened with <code>read_register()</code>. Once they are converted again with fastreg, so that each register has one folder per year, fastreg can open them. Read more about this on registerguide.org: <a href="https://registerguide.org/parquet-and-fastreg.html#when-read-register-fails">When read_register() cannot find the register</a>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Searchable variable and register overview for DARTER</strong> All variables and registers applied for in the project are collected in a searchable table on the <a href="../dst/index.html">Statistics Denmark (DST)</a> page.</p>
+</div>
+</div>
+<p>New to register data on DST? Start on registerguide.org and return here: → <a href="https://registerguide.org/plan-your-study.html">Plan your study</a> → <a href="https://registerguide.org/r-intro.html">R: the bare essentials</a> → <a href="https://registerguide.org/log-in-dst.html">Log in to DST</a></p>
+<section id="in-this-section" class="level3">
+<h3 class="anchored" data-anchor-id="in-this-section">In this section</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Page</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>This page</td>
+<td>Setup and the DARTER version of <code>get_lpr_diagnoses()</code></td>
+</tr>
+<tr class="even">
+<td><a href="../how-to-work-with-data/register-paths-datastores.html">Register paths and datastores</a></td>
+<td>Confirmed paths and access methods for all registers on 708421</td>
+</tr>
+<tr class="odd">
+<td><a href="../how-to-work-with-data/pitfalls.html">DARTER-specific pitfalls</a></td>
+<td>Quirks specific to this project</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="initial-setup-for-darter" class="level2">
+<h2 class="anchored" data-anchor-id="initial-setup-for-darter">Initial setup for DARTER</h2>
+<p>Register data on DARTER is loaded with <strong><code>fastreg::read_register("name")</code></strong> - the same way as on any DST project. Read more on registerguide.org: <a href="https://registerguide.org/parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>. You just point fastreg at DARTER’s parquet folder once per script; see <a href="../how-to-work-with-data/register-paths-datastores.html#load-templates">Loading templates</a>.</p>
+<p>Like every DST project, reinstall <code>duckplyr</code> at the start of each session: see <a href="https://registerguide.org/log-in-dst.html#update-duckplyr">Log in to DST</a>.</p>
+<p><strong>Before running a script:</strong> verify that <code>path_output</code> at the top of each script points to your workspace folder (defined under <a href="../how-to-work-with-data/register-paths-datastores.html#base-paths">Base paths in Register paths and datastores</a>).</p>
+<section id="get_lpr_diagnoses-on-darter" class="level3">
+<h3 class="anchored" data-anchor-id="get_lpr_diagnoses-on-darter"><code>get_lpr_diagnoses()</code> on DARTER</h3>
+<p>The version of <a href="https://registerguide.org/extract-from-lpr.html#reusable-function"><code>get_lpr_diagnoses()</code> on registerguide.org</a> explains the pattern and how to call it. The DARTER version below differs in three ways: it uses DARTER’s renamed psychiatric keys (<code>v_cpr</code>, <code>k_recnum</code>, <code>v_recnum</code>), it reads the LPR_A tables by full path because <code>read_register()</code> does not resolve them on DARTER yet (see <a href="https://registerguide.org/parquet-and-fastreg.html#when-read-register-fails">When read_register() cannot find the register</a> on registerguide.org), and it uses the <a href="../how-to-work-with-data/pitfalls.html#lpr3-lprindberetningssystem">date cutover</a> instead of the simple <code>== "LPR3"</code> filter. <code>icd_codes</code> is required: never fetch every diagnosis for the whole cohort (see <a href="https://registerguide.org/extraction-step-by-step.html#filter-before-collect">filter before <code>collect()</code></a> on registerguide.org).</p>
+<details>
+<summary>
+See the full <code>get_lpr_diagnoses()</code> function
+</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># icd_codes: 3-character ICD codes WITHOUT the D-prefix, e.g. c("F03", "G30"). REQUIRED (see warning).</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># diagtypes: diagnosis TYPE - "A"=main (aktionsdiagnose), "B"=secondary, "G"=underlying/grundmorbus (LPR2 only). Default c("A", "B").</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>get_lpr_diagnoses <span class="ot">&lt;-</span> <span class="cf">function</span>(pnr_vector, icd_codes, <span class="at">diagtypes =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)) {</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="co">#-------------------------------------------------------------</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Open registers (LPR2 somatic + psychiatric + LPR3)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="co">#-------------------------------------------------------------</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  lpr_adm   <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_adm"</span>)   <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower)   <span class="co"># LPR2 somatic contacts</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  lpr_diag  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_diag"</span>)  <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower)   <span class="co"># LPR2 somatic diagnoses</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  psyk_adm  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"t_psyk_adm"</span>)  <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(<span class="at">pnr =</span> v_cpr, <span class="at">recnum =</span> k_recnum)                            <span class="co"># LPR2 psychiatric contacts</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  psyk_diag <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"t_psyk_diag"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(<span class="at">recnum =</span> v_recnum)                                          <span class="co"># LPR2 psychiatric diagnoses</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR3: date cutover from DARTER pitfall 3, not the simple == "LPR3" filter, which</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># drops Jan-Mar 2019 here (lpr_adm stops 31 Dec 2018). read_register() does not</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># resolve lpr_a_kontakt/lpr_a_diagnose on DARTER yet, so use the full path.</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  lpr_adm_last_date <span class="ot">&lt;-</span> lpr_adm <span class="sc">%&gt;%</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">max_date =</span> <span class="fu">max</span>(d_inddto, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pull</span>(max_date)                                                    <span class="co"># where DARTER's LPR2 delivery stops</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  lpr2_cutoff <span class="ot">&lt;-</span> <span class="fu">as.POSIXct</span>(lpr_adm_last_date <span class="sc">+</span> <span class="dv">1</span>, <span class="at">tz =</span> <span class="st">"UTC"</span>)        <span class="co"># a datetime, made before the pipe (registerguide.org: DST pitfalls, date columns)</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  lpr3_k    <span class="ot">&lt;-</span> <span class="fu">read_parquet_dataset</span>(<span class="st">"E:/workdata/708421/cleaned-data/parquet-registers/lpr_a_kontakt"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(lprindberetningssystem <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"LPR2"</span>, <span class="st">"LPR3"</span>)) <span class="sc">%&gt;%</span>       <span class="co"># CRITICAL: drop LPR1/MiniPAS rows</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="sc">!</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR2"</span> <span class="sc">&amp;</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>             kont_starttidspunkt <span class="sc">&lt;</span> <span class="sc">!!</span>lpr2_cutoff))                   <span class="co"># drop only LPR2 rows lpr_adm already has</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  lpr3_d    <span class="ot">&lt;-</span> <span class="fu">read_parquet_dataset</span>(<span class="st">"E:/workdata/708421/cleaned-data/parquet-registers/lpr_a_diagnose"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(lprindberetningssystem <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"LPR2"</span>, <span class="st">"LPR3"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(lpr3_k <span class="sc">%&gt;%</span> <span class="fu">select</span>(dw_ek_kontakt), <span class="at">by =</span> <span class="st">"dw_ek_kontakt"</span>) <span class="co"># keep diagnoses of the contacts kept above</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  <span class="co">#-------------------------------------------------------------</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR2 somatic</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  <span class="co">#-------------------------------------------------------------</span></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  lpr2_dx <span class="ot">&lt;-</span> lpr_adm <span class="sc">%&gt;%</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> pnr_vector), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span>   <span class="co"># only the cohort - the pattern is explained on registerguide.org (Extract from LPR)</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, recnum, <span class="at">date_contact =</span> d_inddto) <span class="sc">%&gt;%</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>      lpr_diag <span class="sc">%&gt;%</span> <span class="fu">filter</span>(c_diagtype <span class="sc">%in%</span> <span class="sc">!!</span>diagtypes) <span class="sc">%&gt;%</span> <span class="fu">select</span>(recnum, c_diag, c_diagtype),</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>      <span class="at">by =</span> <span class="st">"recnum"</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>) <span class="sc">%in%</span> <span class="sc">!!</span>icd_codes) <span class="sc">%&gt;%</span>        <span class="co"># filter on codes BEFORE collect() - only relevant rows are pulled into R</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>))                       <span class="co"># "DF03" -&gt; "F03": strip the D-prefix</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>  <span class="co">#-------------------------------------------------------------</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR2 psychiatric</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>  <span class="co">#-------------------------------------------------------------</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>  lpr2_psyk_dx <span class="ot">&lt;-</span> psyk_adm <span class="sc">%&gt;%</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> pnr_vector), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span>   <span class="co"># only the cohort - see registerguide.org (Extract from LPR)</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, recnum, <span class="at">date_contact =</span> d_inddto) <span class="sc">%&gt;%</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>      psyk_diag <span class="sc">%&gt;%</span> <span class="fu">filter</span>(c_diagtype <span class="sc">%in%</span> <span class="sc">!!</span>diagtypes) <span class="sc">%&gt;%</span> <span class="fu">select</span>(recnum, c_diag, c_diagtype),</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>      <span class="at">by =</span> <span class="st">"recnum"</span></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>) <span class="sc">%in%</span> <span class="sc">!!</span>icd_codes) <span class="sc">%&gt;%</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>))</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>  <span class="co">#-------------------------------------------------------------</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR3</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>  <span class="co">#-------------------------------------------------------------</span></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>  lpr3_dx <span class="ot">&lt;-</span> lpr3_k <span class="sc">%&gt;%</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> pnr_vector), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span>   <span class="co"># only the cohort - see registerguide.org (Extract from LPR)</span></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, dw_ek_kontakt, <span class="at">date_contact =</span> kont_starttidspunkt) <span class="sc">%&gt;%</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>      lpr3_d <span class="sc">%&gt;%</span></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>        <span class="fu">filter</span>(diag_kode_type <span class="sc">%in%</span> <span class="sc">!!</span>diagtypes,               <span class="co"># NB: "G" (grundmorbus) exists only in LPR2, not LPR3</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>               <span class="fu">is.na</span>(senere_afkraeftet) <span class="sc">|</span> senere_afkraeftet <span class="sc">!=</span> <span class="st">"Ja"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>        <span class="fu">select</span>(dw_ek_kontakt, <span class="at">c_diag =</span> diag_kode, <span class="at">c_diagtype =</span> diag_kode_type),</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>      <span class="at">by =</span> <span class="st">"dw_ek_kontakt"</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>) <span class="sc">%in%</span> <span class="sc">!!</span>icd_codes) <span class="sc">%&gt;%</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">date_contact =</span> <span class="fu">as.Date</span>(date_contact),               <span class="co"># datetime → date</span></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>           <span class="at">icd3 =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>))</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(lpr2_dx, lpr2_psyk_dx, lpr3_dx)                   <span class="co"># return combined table</span></span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</section>
+</section>
+<section id="see-also" class="level2">
+<h2 class="anchored" data-anchor-id="see-also">See also</h2>
+<ul>
+<li><a href="../how-to-work-with-data/register-paths-datastores.html">Register paths and datastores</a>: confirmed paths on 708421</li>
+<li><a href="../how-to-work-with-data/pitfalls.html">DARTER pitfalls</a>: quirks of this delivery</li>
+<li><a href="https://registerguide.org/extract-from-lpr.html">Extract from LPR (the National Patient Register)</a> on registerguide.org: the LPR pattern for any DST project, and how to use <code>get_lpr_diagnoses()</code></li>
+</ul>
+
+
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -643,7 +878,7 @@ ul.task-list li input[type="checkbox"] {
 </a>
   </li>  
 </ul>
-    <div class="toc-actions"><ul><li><a href="https://github.com/steno-aarhus/darter-project/edit/main/how-to-work-with-data/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/steno-aarhus/darter-project/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/steno-aarhus/darter-project/blob/main/how-to-work-with-data/index.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/steno-aarhus/darter-project/edit/main/how-to-work-with-data/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/steno-aarhus/darter-project/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/steno-aarhus/darter-project/blob/main/how-to-work-with-data/index.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
     <div class="nav-footer-right">
       &nbsp;
     </div>

@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-08">
+<meta name="description" content="Paths, read_register() names, join keys and periods for each register on DARTER (project 708421) at DST, with notes on DOD, lpr_sksube and procedurer_kirurgi.">
+
+<title>DARTER: register paths and datastores – DARTER Project</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-1f42ef86e7bbcd4ef0935f55bd85d622.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-b2c10e9313c6d05287a68e7950ff1397.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-1f42ef86e7bbcd4ef0935f55bd85d622.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-366bdec1371ccc344e8f5a4c9ca78513.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2a3d6b502ddf18f2e68819aa09620e59.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-366bdec1371ccc344e8f5a4c9ca78513.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">DARTER Project</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../about/index.html"> 
+<span class="menu-text">About DARTER</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../dst/index.html"> 
+<span class="menu-text">Statistics Denmark (DST)</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../dhda/index.html"> 
+<span class="menu-text">Danish Health Data Authotity (DHDA</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../starting-a-new-project/index.html"> 
+<span class="menu-text">Starting a new project</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../how-to-work-with-data/index.html"> 
+<span class="menu-text">How to work with data</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://steno-aarhus.github.io" title="" class="quarto-navigation-tool px-1" aria-label="Globe icon: Link to the Steno Aarhus GitHub landing webpage for all other Steno Aarhus projects"><i class="bi bi-globe"></i></a>
+    <a href="https://github.com/steno-aarhus/darter-project" title="" class="quarto-navigation-tool px-1" aria-label="GitHub icon: Link to SDCA GitHub organization page"><i class="bi bi-github"></i></a>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#base-paths" id="toc-base-paths" class="nav-link active" data-scroll-target="#base-paths">Base paths</a></li>
+  <li><a href="#overview---all-registers-on-project-708421" id="toc-overview---all-registers-on-project-708421" class="nav-link" data-scroll-target="#overview---all-registers-on-project-708421">Overview - all registers on project 708421</a></li>
+  <li><a href="#critical-notes" id="toc-critical-notes" class="nav-link" data-scroll-target="#critical-notes">Critical notes</a>
+  <ul class="collapse">
+  <li><a href="#osdc-pre-computed" id="toc-osdc-pre-computed" class="nav-link" data-scroll-target="#osdc-pre-computed">OSDC: the pre-computed population</a></li>
+  </ul></li>
+  <li><a href="#load-templates" id="toc-load-templates" class="nav-link" data-scroll-target="#load-templates">Loading templates</a></li>
+  <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/steno-aarhus/darter-project/edit/main/how-to-work-with-data/register-paths-datastores.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/steno-aarhus/darter-project/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/steno-aarhus/darter-project/blob/main/how-to-work-with-data/register-paths-datastores.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Register paths and datastores</h1>
+<p class="subtitle lead">Confirmed paths and access methods for all registers on project 708421</p>
+</div>
+
+<div>
+  <div class="description">
+    Paths, read_register() names, join keys and periods for each register on DARTER (project 708421) at DST, with notes on DOD, lpr_sksube and procedurer_kirurgi.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 8, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Check how far each register reaches before you run the pipeline: see <a href="../how-to-work-with-data/pitfalls.html#1-check-that-parquet-files-are-up-to-date">DARTER (project 708421) pitfall 1</a>.</p>
+<section id="base-paths" class="level2">
+<h2 class="anchored" data-anchor-id="base-paths">Base paths</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># All paths used as constants at the top of scripts</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>path_parquet_reg <span class="ot">&lt;-</span> <span class="st">"E:/workdata/708421/cleaned-data/parquet-registers/"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>path_parquet_ext <span class="ot">&lt;-</span> <span class="st">"E:/workdata/708421/cleaned-data/parquet-external/"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>path_output <span class="ot">&lt;-</span> <span class="st">"E:/workdata/708421/workspaces/[yourName]/[yourProject]/datasets/"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="overview---all-registers-on-project-708421" class="level2">
+<h2 class="anchored" data-anchor-id="overview---all-registers-on-project-708421">Overview - all registers on project 708421</h2>
+<p>This overview is written from the project’s own documentation and from what the DARTER team has passed on, last reviewed 2026-05-15. Most registers are updated to <strong>end of 2024</strong> as of 2026. Column names are shown after <code>rename_with(tolower)</code> (<a href="https://registerguide.org/dst-pitfalls.html#tolower">why, on registerguide.org</a>). Check your own delivery before you rely on any row here. Each register name links to its description on registerguide.org.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Access</th>
+<th>Join key</th>
+<th>Period</th>
+<th>Critical column</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>BEF</strong> (the population register)</td>
+<td><code>read_register("bef")</code></td>
+<td><code>pnr</code></td>
+<td>All years</td>
+<td><code>koen</code>, <code>foed_dag</code>, <code>familie_id</code></td>
+</tr>
+<tr class="even">
+<td><strong><a href="https://registerguide.org/register-reference.html#dod">DOD</a></strong> (the register of deaths)</td>
+<td><code>read_sas()</code> from rawdata - see below</td>
+<td><code>pnr</code></td>
+<td>1970–2024</td>
+<td><code>doddato</code> (<strong>use this for death</strong>)</td>
+</tr>
+<tr class="odd">
+<td><strong><a href="https://registerguide.org/dst-pitfalls.html#death-registers">DODSAARS</a></strong> (the cause of death register, 1970-2001)</td>
+<td><code>read_register("dodsaars")</code></td>
+<td><code>pnr</code></td>
+<td>~1970–<strong>2001</strong></td>
+<td><code>d_dodsdto</code> (stops in 2001 - see below)</td>
+</tr>
+<tr class="even">
+<td><strong><a href="https://registerguide.org/joins.html#death-emigration">VNDS</a></strong> (the migration register)</td>
+<td><code>read_register("vnds")</code></td>
+<td><code>pnr</code></td>
+<td>All years</td>
+<td><code>indud_kode</code>, <code>haend_dato</code></td>
+</tr>
+<tr class="odd">
+<td><strong><a href="https://registerguide.org/register-reference.html#lpr-adm">LPR2</a> (the patient register up to 2019) contacts</strong></td>
+<td><code>read_register("lpr_adm")</code></td>
+<td><code>recnum</code></td>
+<td>Up to 31 Dec 2018 (DST: March 2019 - see below)</td>
+<td><code>d_inddto</code>, <code>c_pattype</code></td>
+</tr>
+<tr class="even">
+<td><strong>LPR2 diagnoses</strong></td>
+<td><code>read_register("lpr_diag")</code></td>
+<td><code>recnum</code></td>
+<td>Up to 31 Dec 2018 (DST: March 2019 - see below)</td>
+<td><code>c_diag</code>, <code>c_diagtype</code></td>
+</tr>
+<tr class="odd">
+<td><strong><a href="https://registerguide.org/understand-lpr.html#psychiatry">LPR2 psych</a> contacts</strong></td>
+<td><code>read_register("t_psyk_adm")</code></td>
+<td><code>k_recnum</code> → <code>recnum</code></td>
+<td>1995–March 2019</td>
+<td><code>v_cpr</code> → <code>pnr</code></td>
+</tr>
+<tr class="even">
+<td><strong>LPR2 psych diagnoses</strong></td>
+<td><code>read_register("t_psyk_diag")</code></td>
+<td><code>v_recnum</code> → <code>recnum</code></td>
+<td>1995–March 2019</td>
+<td><code>c_diag</code>, <code>c_diagtype</code></td>
+</tr>
+<tr class="odd">
+<td><strong><a href="https://registerguide.org/understand-lpr.html#contact-and-diagnosis-tables">LPR3</a> (the patient register from 2019) contacts</strong></td>
+<td><code>read_register("lpr_a_kontakt")</code></td>
+<td><code>dw_ek_kontakt</code></td>
+<td>March 2019+</td>
+<td><code>kont_starttidspunkt</code> (datetime)</td>
+</tr>
+<tr class="even">
+<td><strong>LPR3 diagnoses</strong></td>
+<td><code>read_register("lpr_a_diagnose")</code></td>
+<td><code>dw_ek_kontakt</code></td>
+<td>March 2019+</td>
+<td><code>diag_kode</code>, <code>diag_kode_type</code>, <code>senere_afkraeftet</code></td>
+</tr>
+<tr class="odd">
+<td><strong><a href="https://registerguide.org/register-reference.html#lpr3-procedures">LPR3 procedures</a></strong></td>
+<td><code>read_register("procedurer_kirurgi")</code></td>
+<td><strong>no working key</strong> - see below</td>
+<td>2019+</td>
+<td><code>procedurekode</code>, <code>dato_start</code></td>
+</tr>
+<tr class="even">
+<td><strong><a href="https://registerguide.org/register-reference.html#combination-across-the-full-period">LPR2 procedures</a></strong></td>
+<td><code>read_register("lpr_sksopr")</code></td>
+<td><code>recnum</code></td>
+<td>1996–2018</td>
+<td><code>c_opr</code>, <code>d_odto</code></td>
+</tr>
+<tr class="odd">
+<td><strong>LPR2 examinations</strong></td>
+<td><code>read_register("lpr_sksube")</code></td>
+<td><code>recnum</code></td>
+<td>1999–2018</td>
+<td><strong>none delivered</strong> - see below</td>
+</tr>
+<tr class="even">
+<td><strong><a href="https://registerguide.org/register-reference.html#lmdb">LMDB</a></strong> (the prescription register)</td>
+<td><code>read_register("lmdb")</code></td>
+<td><code>pnr</code></td>
+<td>1995+</td>
+<td><code>atc</code>, <code>eksd</code></td>
+</tr>
+<tr class="odd">
+<td><strong><a href="https://registerguide.org/socioeconomic-variables.html#education">UDDA</a></strong> (the education register)</td>
+<td><code>read_register("udda")</code></td>
+<td><code>pnr</code></td>
+<td>All years</td>
+<td><code>hfaudd</code>, <code>year</code></td>
+</tr>
+<tr class="even">
+<td><strong><a href="https://registerguide.org/socioeconomic-variables.html#faik-income">FAIK</a></strong> (family income)</td>
+<td><code>read_register("faik")</code></td>
+<td><code>familie_id</code></td>
+<td>All years</td>
+<td><code>famaekvivadisp_13</code></td>
+</tr>
+<tr class="odd">
+<td><strong><a href="https://registerguide.org/socioeconomic-variables.html#employment">AKM</a></strong> (the labour classification module)</td>
+<td><code>read_register("akm")</code></td>
+<td><code>pnr</code></td>
+<td>All years</td>
+<td><code>socio13</code>, <code>year</code></td>
+</tr>
+<tr class="even">
+<td><strong>DBSO</strong></td>
+<td><code>read_register("dbso")</code></td>
+<td><code>pnr</code></td>
+<td>2010+</td>
+<td><code>datoper_prim</code>, surgery flags</td>
+</tr>
+<tr class="odd">
+<td><strong><a href="https://registerguide.org/osdc.html">OSDC</a></strong> (Open Source Diabetes Classifier)</td>
+<td><code>read_register("osdc")</code></td>
+<td><code>pnr</code></td>
+<td>1977–2024</td>
+<td><code>has_t1d</code>/<code>has_t2d</code>, <code>stable_inclusion_date</code></td>
+</tr>
+<tr class="even">
+<td><strong><a href="https://registerguide.org/laboratory-results.html">Laboratory results</a></strong></td>
+<td><code>read_register("laboratorieproevesvar")</code></td>
+<td><code>cprnummer</code></td>
+<td>2008+</td>
+<td><code>analysiscode</code>, <code>samplingdate</code>, <code>samplevalue</code> (character)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="critical-notes" class="level2">
+<h2 class="anchored" data-anchor-id="critical-notes">Critical notes</h2>
+<p><strong><code>lpr_sksube</code> has no procedure code on DARTER.</strong> The parquet holds three columns and no more:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(<span class="fu">read_register</span>(<span class="st">"lpr_sksube"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># "recnum" "d_odto" "year"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>DST documents this register with <code>c_opr</code>, <code>c_oprart</code>, <code>c_osgh</code> and <code>c_tilopr</code> for every year 1999-2019, the same shape as <code>lpr_sksopr</code>. None of them are here, so the table can tell you that a procedure happened and on what date, but not which procedure. There is no filtering trick that recovers them.</p>
+<p>If you need examinations and non-surgical treatments, ask for the columns to be added to the delivery. Surgical procedures are unaffected: <code>lpr_sksopr</code> has <code>c_opr</code> and <code>d_odto</code> as documented.</p>
+<p><strong>Deaths: <code>dod</code> is not in cleaned-data.</strong> On DARTER, cleaned-data only has <code>dodsaars</code>, which stops at the end of 2001 (<a href="https://registerguide.org/dst-pitfalls.html#death-registers">DST pitfalls on registerguide.org</a>). <code>dod</code> (Døde i Danmark), the register to use for censoring at death, sits as a raw SAS (a statistics program) file instead. Read more on registerguide.org: <a href="https://registerguide.org/joins.html#death-emigration">Attach date of death and emigration</a> and <a href="https://registerguide.org/file-formats.html#which-function">Which function opens which file type</a>.</p>
+<p>You do not need a separate extraction on DARTER: the raw file reads directly.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(haven) <span class="co"># read_sas() - reads .sas7bdat straight into R</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># rename_with, select, mutate, semi_join, summarise</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># DARTER-SPECIFIC PATH (project 708421). On another project the raw files sit</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># somewhere else, may be named differently, and access to rawdata can depend on</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># your project role - ask your data manager for the path to the death register.</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>dod <span class="ot">&lt;-</span> <span class="fu">read_sas</span>(<span class="st">"E:/rawdata/708421/Grunddata/dod2024.sas7bdat"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># This is a whole-population file read straight into RAM, so cut it to your</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"># cohort as soon as you have one.</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>deaths <span class="ot">&lt;-</span> dod <span class="sc">%&gt;%</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(cohort, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">death_date =</span> doddato) <span class="sc">%&gt;%</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date))</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Check how far back the file actually reaches before you trust it:</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>deaths <span class="sc">%&gt;%</span> <span class="fu">summarise</span>(<span class="fu">min</span>(death_date), <span class="fu">max</span>(death_date))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Do the range check.</strong> The file is named <code>dod2024</code>, and the row above says 1970-2024, but nobody on the DARTER team has confirmed the start year of <em>this extract</em>. If it turns out to begin in 2001, and your study period reaches further back, you need <code>dodsaars</code> for the early years as well:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>dodsaars <span class="ot">&lt;-</span> <span class="fu">read_sas</span>(<span class="st">"E:/rawdata/708421/Grunddata/dodsaars2001.sas7bdat"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">death_date =</span> d_dodsdto) <span class="co"># note: different column name</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>deaths <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(deaths, <span class="fu">mutate</span>(dodsaars, <span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date))) <span class="sc">%&gt;%</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>) <span class="co"># one death date per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Only do this if the range check says you have to. If both files cover 1970-2001, stacking them puts every pre-2001 death in twice, and <code>distinct()</code> then keeps whichever came first rather than the one you meant.</p>
+</div>
+</div>
+<p><strong><code>lpr_adm</code>/<code>lpr_diag</code> on DARTER stop 31 December 2018</strong>, a quarter before DST’s own LPR2 files end (31 March 2019; the regions switched their reporting to LPR3 on 2-3 February or 2-3 March 2019). The simple <code>lprindberetningssystem == "LPR3"</code> filter therefore loses January-March 2019; see <a href="../how-to-work-with-data/pitfalls.html#lpr3-lprindberetningssystem">pitfall 3</a> for the check and the fix.</p>
+<p><strong>Laboratory results:</strong> use <code>laboratorieproevesvar_</code> and only that source; see <a href="../how-to-work-with-data/pitfalls.html#laboratory">pitfall 4</a>.</p>
+<p><span id="procedurer-kirurgi"></span><strong>procedurer_kirurgi - the pnr join is not solved.</strong> This is a delivery of LPR3 surgical procedures from Sundhedsdatastyrelsen’s Forskerservice (see the end of the warning below); it is not a DST register, and it does not appear in DST’s register list. Like every procedure table it carries <strong>no <code>pnr</code></strong>: it identifies procedures, not people, so you have to join to a contact table to get one. On DARTER neither route works cleanly.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 8%">
+<col style="width: 68%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Type</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong><code>procedurekode</code></strong></td>
+<td>character</td>
+<td>SKS (the Danish health care classification system) procedure code - match on this (e.g.&nbsp;<code>"KJDF10"</code>)</td>
+</tr>
+<tr class="even">
+<td><strong><code>dato_start</code></strong></td>
+<td>Date</td>
+<td>Procedure date</td>
+</tr>
+<tr class="odd">
+<td><code>dw_ek_kontakt</code></td>
+<td>character</td>
+<td>The intended join key - but <strong>NA for every row</strong> here</td>
+</tr>
+<tr class="even">
+<td><code>dw_ek_forloeb</code></td>
+<td>character</td>
+<td>Course-level key - usable, but <strong>many NA</strong></td>
+</tr>
+<tr class="odd">
+<td><code>proceduretype</code></td>
+<td>character</td>
+<td><code>"P"</code> = procedure, <code>"+"</code> = add-on code</td>
+</tr>
+<tr class="even">
+<td><code>procedurekode_parent</code></td>
+<td>character</td>
+<td>Parent procedure code</td>
+</tr>
+<tr class="odd">
+<td><code>dato_slut</code></td>
+<td>Date</td>
+<td>Procedure end date</td>
+</tr>
+<tr class="even">
+<td><code>lprindberetningssystem</code></td>
+<td>character</td>
+<td>LPR (the National Patient Register) reporting system</td>
+</tr>
+<tr class="odd">
+<td><code>procedureregistrering_id</code></td>
+<td>character</td>
+<td>Internal registration ID</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>The empty keys are by design, but the pattern here is still wrong.</strong> Sundhedsdatastyrelsen’s <a href="https://cdn.sundhedsdatastyrelsen.dk/sundhedsdatastyrelsen/media/16364/Vejledning%20til%20LPR3_F.pdf">guide to LPR3 for researchers</a> states that LPR3 has four real join keys - <code>dw_ek_helbredsforloeb</code>, <code>dw_ek_forloeb</code>, <code>dw_ek_kontakt</code> and <code>dw_ek_procedureregistrering</code> - and that in a table where more than one of them could apply, <em>“only the key that is relevant to join on is filled in”</em>. A procedure attaches either to a single contact or to a whole course, and the other key is deliberately left empty.</p>
+<p>So NA on one key is not a defect. What does not fit is the proportion: the same guide says there will be <em>“relatively few rows with course procedures”</em> in <code>procedurer_kirurgi</code>, yet here <code>dw_ek_kontakt</code> is NA on <strong>every</strong> row, which is the opposite of what the register should look like. That points at the extract rather than at LPR3.</p>
+<p>The two keys are not the same level either: <code>dw_ek_kontakt</code> points at one contact, <code>dw_ek_forloeb</code> at a whole course, which can span several contacts. Swapping one for the other changes what a row means.</p>
+<p>The documented route for course-level procedures, if you do not have the <code>forloeb</code> table, is to join on <code>dw_ek_forloeb</code> <strong>in the contacts table</strong>. That gets you to a person, but at course level, not contact level.</p>
+<p><strong>So there is still no verified way to attach <code>pnr</code> to a single LPR3 procedure through this file.</strong> Use <code>lpr_a_procregistrering</code> (<a href="https://registerguide.org/register-reference.html#lpr3-procedures">described on registerguide.org</a>) instead: it is the real DST register, it joins on <code>dw_ek_kontakt</code>, and DST even flags rows with no contact in <code>flag_proc_uden_kont</code>. Column names differ:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><code>procedurer_kirurgi</code></th>
+<th><code>lpr_a_procregistrering</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>procedurekode</code></td>
+<td><code>proc_kode</code></td>
+</tr>
+<tr class="even">
+<td><code>dato_start</code></td>
+<td><code>proc_starttidspunkt</code> (datetime)</td>
+</tr>
+<tr class="odd">
+<td><code>dw_ek_forloeb</code></td>
+<td><code>dw_ek_kontakt</code> (a working join key)</td>
+</tr>
+</tbody>
+</table>
+<p>Confirm <code>lpr_a_procregistrering</code> is in your delivery before you rely on it.</p>
+<p>Two more things from the same source, worth knowing before you plan around this table. <code>procedurer_kirurgi</code> is not a DARTER invention: it is Forskerservice’s own table name, and it holds <strong>surgical</strong> procedures only. Non-surgical ones, including indication codes, are in a separate table called <code>procedurer_andre</code>. And add-on codes get their own rows, with <code>procedurekode_parent</code> and <code>proceduretype_parent</code> saying which procedure they belong to, so counting rows counts add-ons as procedures.</p>
+</div>
+</div>
+<p><strong>DBSO:</strong> The identifier column is <code>cpr</code> in raw parquet - rename it to <code>pnr</code> before you join.</p>
+<p><strong>OSDC:</strong> a classified diabetes population is already computed and lies ready on the project, so you normally do not run the algorithm yourself - but you can, if you need to change the definitions. <code>read_register("osdc")</code> finds it, but only once fastreg has been pointed at the project folders (see <a href="#load-templates">loading templates</a>); without that it will not resolve the name. Running it yourself is described on registerguide.org: <a href="https://registerguide.org/osdc.html">Diabetes population (OSDC)</a>; and the pre-computed files <a href="#osdc-pre-computed">below</a>; the package itself is documented at <a href="https://steno-aarhus.github.io/osdc/">steno-aarhus.github.io/osdc</a>.</p>
+<section id="osdc-pre-computed" class="level3">
+<h3 class="anchored" data-anchor-id="osdc-pre-computed">OSDC: the pre-computed population</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>DARTER (project 708421): where the pre-computed files are, and the old population
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>On DARTER the OSDC classification is already computed, so you do not need to run the algorithm yourself unless the look-ahead problem described on registerguide.org (<a href="https://registerguide.org/osdc.html">Diabetes population (OSDC)</a>) matters for your study. The path and the name <code>osdc</code> (and <code>read_register("osdc")</code>) are DARTER-specific; on other projects the file is named differently and lives elsewhere.</p>
+<p>The 2024 population was generated, on the latest data, after the package was updated and released on CRAN. It is valid for inclusions until the end of 2024 and replaces the previous population file: use one or the other, never both. The previous files are kept for reproducibility.</p>
+<ul>
+<li><strong>Parquet:</strong> <code>E:/workdata/708421/cleaned-data/parquet-external/osdc/2024</code>, which <code>read_register("osdc")</code> finds on DARTER</li>
+<li><strong><code>.csv</code>, <code>.rds</code> or <code>.dta</code>:</strong> <code>E:/workdata/708421/cleaned-data/diabetes_register_pop/2024</code></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>dm_pop <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"osdc"</span>) <span class="co"># the 2024 population; DARTER only</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>The previous population (up to 2022), for reproducibility only.</strong> It has a different output format; the column names below apply only to the old file.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># rename, filter, select</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>dm_pop <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"E:/workdata/708421/cleaned-data/diabetes-register-pop/dm_population_1977_2022.rds"</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(dm_pop)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co"># [1] "PNR"           "diabetes_type"  "do_dm"          "age_at_onset"</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>dm_pop <span class="ot">&lt;-</span> dm_pop <span class="sc">%&gt;%</span> <span class="fu">rename</span>(<span class="at">pnr =</span> PNR) <span class="co"># lower-case pnr, as everywhere else</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># diabetes_type: 1 = T1D, 2 = T2D  |  do_dm: the date in the old file</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>t1d <span class="ot">&lt;-</span> dm_pop <span class="sc">%&gt;%</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(diabetes_type <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="co"># type 1 only</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, diabetes_type, do_dm) <span class="sc">%&gt;%</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">date_diabetes =</span> do_dm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="load-templates" class="level2">
+<h2 class="anchored" data-anchor-id="load-templates">Loading templates</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong><code>fastreg</code> replaces <code>dstDataPrep</code> on DARTER.</strong> Registers are now loaded with <code>fastreg::read_register("name")</code> - the same function registerguide.org uses. If you have been using <code>dstDataPrep::load_database()</code>, that code still runs, but write <strong>new</strong> code with <code>fastreg</code>. You point fastreg at DARTER’s folders once per script - <strong>both</strong> of them, per <a href="https://cran.r-project.org/package=fastreg">fastreg’s own documentation</a>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">fastreg.project_workdata_dir =</span> <span class="st">"E:/workdata/708421/cleaned-data/"</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">fastreg.project_rawdata_dir =</span> <span class="st">"E:/rawdata/708421/"</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then <code>read_register("bef")</code> works by name. Read more on registerguide.org: <a href="https://registerguide.org/parquet-and-fastreg.html#convert-sas-to-parquet">“Didn’t convert the data yourself?” in Parquet and fastreg</a>.</p>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register() - access to DST registers</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># rename_with, rename, left_join, select, distinct</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Standard register - via read_register:</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="co"># lazy connection; lowercase columns</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Psychiatric LPR2 - requires renaming v_cpr and k_recnum:</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>psyk_adm <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"t_psyk_adm"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span> <span class="co"># lowercase columns</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">pnr =</span> v_cpr, <span class="at">recnum =</span> k_recnum) <span class="co"># v_cpr → pnr; k_recnum → recnum</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co"># DBSO - parquet-external (converted from SAS):</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>dbso <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"dbso"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="co"># lazy connection</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co"># OSDC - pre-computed diabetes classification (see osdc.qmd):</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>dm_pop <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"osdc"</span>) <span class="co"># pnr, has_t1d, has_t2d, raw_/stable_inclusion_date</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co"># LPR3 procedures - prefer lpr_a_procregistrering (joins on dw_ek_kontakt, see</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="co"># register-reference.qmd#lpr3-procedures). Course-level fallback for</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="co"># procedurer_kirurgi only - join via dw_ek_forloeb (dw_ek_kontakt is NA for all rows):</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>proc <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"procedurer_kirurgi"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span> <span class="co"># lowercase columns</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">read_register</span>(<span class="st">"lpr_a_kontakt"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>      <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>      <span class="fu">distinct</span>(dw_ek_forloeb, pnr), <span class="co"># one row per course - a course has several contacts</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"dw_ek_forloeb"</span> <span class="co"># join key - dw_ek_kontakt does not work</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="co"># proc is still lazy - add filter() and collect() before use</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="see-also" class="level2">
+<h2 class="anchored" data-anchor-id="see-also">See also</h2>
+<ul>
+<li><a href="https://registerguide.org/register-reference.html">Overview of registers on registerguide.org</a>: full confirmed column names</li>
+<li><a href="../how-to-work-with-data/pitfalls.html">DARTER pitfalls</a>: project-specific issues</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/steno-aarhus\.github\.io\/darter-project\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="https://creativecommons.org/licenses/by/4.0/">
+<p>License: CC BY 4.0</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="https://steno-aarhus.github.io/research/CONTRIBUTING.html">
+<p>Contributing guidelines</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="https://steno-aarhus.github.io/research/CODE_OF_CONDUCT.html">
+<p>Code of Conduct</p>
+</a>
+  </li>  
+</ul>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/steno-aarhus/darter-project/edit/main/how-to-work-with-data/register-paths-datastores.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/steno-aarhus/darter-project/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/steno-aarhus/darter-project/blob/main/how-to-work-with-data/register-paths-datastores.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
